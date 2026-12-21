@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mystic Hub — เว็บฝากสคริปต์ &amp; Obfuscator 10,000 บรรทัด</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #111113;
+      --bg-surface: #18181b;
+      --bg-elevated: #202024;
+      --bg-hover: #27272c;
+      --border: #2e2e34;
+      --border-strong: #3f3f46;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #e4e4e7;
+      --accent-inv: #18181b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, textarea.code-area, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Subtle gray scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #141416; }
+    ::-webkit-scrollbar-thumb { background: #34343a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484852; }
+
+    .surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-primary {
+      background-color: #e4e4e7;
+      color: #111113;
+      font-weight: 600;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn-primary:hover { background-color: #ffffff; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background-color: #242429;
+      color: #e4e4e7;
+      border: 1px solid #383840;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: #2f2f36;
+      border-color: #4b4b55;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: #a1a1aa;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: #232328;
+      color: #f4f4f5;
+    }
+
+    .input-gray {
+      background-color: #121215;
+      border: 1px solid #323238;
+      color: #f4f4f5;
+      transition: border-color 0.15s ease;
+    }
+    .input-gray:focus {
+      outline: none;
+      border-color: #71717a;
+    }
+    .input-gray::placeholder { color: #52525b; }
+
+    .tab-active {
+      background-color: #27272c;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+    }
+    .tab-inactive {
+      background-color: transparent;
+      color: #a1a1aa;
+      border: 1px solid transparent;
+    }
+    .tab-inactive:hover {
+      color: #e4e4e7;
+      background-color: #1d1d21;
+    }
+
+    .chip-active {
+      background-color: #e4e4e7;
+      color: #111113;
+      border-color: #e4e4e7;
+      font-weight: 600;
+    }
+    .chip-inactive {
+      background-color: #1d1d21;
+      color: #a1a1aa;
+      border-color: #323238;
+    }
+    .chip-inactive:hover {
+      border-color: #52525b;
+      color: #f4f4f5;
+    }
+
+    input[type="range"].gray-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #2c2c33;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].gray-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e4e4e7;
+      border: 2px solid #18181b;
+      cursor: pointer;
+    }
+    input[type="range"].gray-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e4e4e7;
+      border: 2px solid #18181b;
+      cursor: pointer;
+    }
+
+    .toast-enter {
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- MAIN APP VIEW -->
+  <div id="appShell" class="flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-[#27272c] bg-[#131316]/95 backdrop-blur">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[#27272c] border border-[#3f3f46] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-[#e4e4e7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <span class="font-semibold tracking-tight text-[#f4f4f5] text-sm sm:text-base">Mystic Hub</span>
+            <span class="hidden sm:inline text-xs text-[#71717a] ml-2">Raw Script Host &amp; Obfuscator</span>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 shrink-0" aria-label="เมนูหลัก">
+          <button type="button" data-tab="upload" class="nav-tab tab-active px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap">ฝากสคริปต์</button>
+          <button type="button" data-tab="library" class="nav-tab tab-inactive px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap">
+            คลัง <span id="navCount" class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-[#32323a] text-[#d4d4d8]">0</span>
+          </button>
+          <button type="button" data-tab="obfuscate" class="nav-tab tab-inactive px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap">Obfuscate</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+      <!-- TAB 1: UPLOAD / NEW SCRIPT -->
+      <section id="tab-upload" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-semibold text-[#f4f4f5]">ฝากสคริปต์ใหม่และสร้างลิงก์ Raw</h1>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] mt-0.5">วางโค้ด เลือกเปิด Obfuscate แบบหนาพร้อมข้อความมั่ว 10,000 บรรทัด แล้วรับลิงก์ Raw ทันที</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[#a1a1aa]">
+            <span class="px-2.5 py-1 rounded-md surface mono" id="editorStats">0 บรรทัด · 0 B</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Left: Editor -->
+          <div class="lg:col-span-2 surface rounded-xl overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-[#2a2a30] bg-[#161619] flex flex-wrap items-center gap-2.5">
+              <input id="scriptTitle" type="text" placeholder="ชื่อสคริปต์ เช่น auto-farm-v2.lua" class="input-gray rounded-md px-3 py-1.5 text-sm flex-1 min-w-[180px]" />
+              <select id="scriptLang" class="input-gray rounded-md px-2.5 py-1.5 text-sm">
+                <option value="lua">Lua / Luau</option>
+                <option value="js">JavaScript</option>
+                <option value="py">Python</option>
+                <option value="txt">Plain Text</option>
+              </select>
+              <label class="btn-secondary px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
+                นำเข้าไฟล์
+                <input id="fileInput" type="file" accept=".lua,.luau,.js,.ts,.py,.txt,.sh" class="hidden" />
+              </label>
+            </div>
+
+            <div class="relative flex-1 min-h-[340px] sm:min-h-[400px] flex bg-[#121215]">
+              <textarea id="scriptContent" spellcheck="false" placeholder="-- วางสคริปต์ของคุณที่นี่..." class="code-area w-full h-full min-h-[340px] sm:min-h-[400px] bg-transparent text-[#e4e4e7] text-xs sm:text-[13px] leading-relaxed p-4 resize-y focus:outline-none placeholder-[#52525b]"></textarea>
+            </div>
+
+            <div class="px-4 py-2.5 border-t border-[#2a2a30] bg-[#161619] flex flex-wrap items-center justify-between gap-2 text-xs text-[#71717a]">
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnLoadSample" class="hover:text-[#e4e4e7] transition-colors underline underline-offset-2">โหลดสคริปต์ตัวอย่าง</button>
+                <span>·</span>
+                <button type="button" id="btnClearEditor" class="hover:text-[#e4e4e7] transition-colors">ล้างข้อความ</button>
+              </div>
+              <span id="obfBadgePreview" class="text-[#a1a1aa]">โหมด: ต้นฉบับ</span>
+            </div>
+          </div>
+
+          <!-- Right: Publish & Obfuscate Settings -->
+          <div class="space-y-4">
+            <div class="surface rounded-xl p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-semibold text-[#f4f4f5]">Obfuscate แบบหนา</h2>
+                  <p class="text-xs text-[#71717a] mt-0.5">เข้ารหัส + แทรกข้อความมั่ว</p>
+                </div>
+                <button type="button" id="toggleObf" role="switch" aria-checked="true" class="relative w-11 h-6 rounded-full bg-[#e4e4e7] transition-colors">
+                  <span id="toggleObfKnob" class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[#111113] transition-transform translate-x-5"></span>
+                </button>
+              </div>
+
+              <div id="obfOptionsPanel" class="space-y-3.5 pt-2 border-t border-[#2a2a30]">
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-[#a1a1aa]">จำนวนบรรทัดข้อความมั่ว</span>
+                    <span id="obfLinesLabel" class="mono font-medium text-[#f4f4f5]">10,000 บรรทัด</span>
+                  </div>
+                  <input id="obfLinesRange" type="range" min="1000" max="20000" step="1000" value="10000" class="gray-range w-full" />
+                  <div class="grid grid-cols-4 gap-1.5 mt-2">
+                    <button type="button" data-lines="1000" class="line-preset chip-inactive border rounded py-1 text-[11px] mono">1K</button>
+                    <button type="button" data-lines="5000" class="line-preset chip-inactive border rounded py-1 text-[11px] mono">5K</button>
+                    <button type="button" data-lines="10000" class="line-preset chip-active border rounded py-1 text-[11px] mono">10K</button>
+                    <button type="button" data-lines="20000" class="line-preset chip-inactive border rounded py-1 text-[11px] mono">20K</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="obfStyle" class="block text-xs text-[#a1a1aa] mb-1.5">รูปแบบความหนา (Noise Style)</label>
+                  <select id="obfStyle" class="input-gray w-full rounded-md px-2.5 py-2 text-xs">
+                    <option value="heavy-mixed">หนาสุด — สุ่มอักขระ + คอมเมนต์มั่ว + ตัวแปรหลอก</option>
+                    <option value="hex-blocks">Hex Dense — รหัสฐาน 16 + บล็อกฟังก์ชันหลอก</option>
+                    <option value="symbol-wall">Symbol Wall — กำแพงข้อความมั่วความยาวสุ่ม</option>
+                  </select>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs text-[#d4d4d8] cursor-pointer select-none">
+                  <input id="obfEncrypt" type="checkbox" checked class="accent-[#e4e4e7] w-3.5 h-3.5 rounded" />
+                  <span>เข้ารหัส payload จริง (XOR / Base) ให้ยังรันได้</span>
+                </label>
+
+                <label class="flex items-center gap-2 text-xs text-[#d4d4d8] cursor-pointer select-none">
+                  <input id="obfHeader" type="checkbox" checked class="accent-[#e4e4e7] w-3.5 h-3.5 rounded" />
+                  <span>ใส่หัวไฟล์ Mystic Hub Obfuscated</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="surface rounded-xl p-4 space-y-3">
+              <label for="scriptDesc" class="block text-xs text-[#a1a1aa]">หมายเหตุ (ไม่บังคับ)</label>
+              <input id="scriptDesc" type="text" placeholder="เช่น เวอร์ชันเสถียร ล่าสุด" class="input-gray w-full rounded-md px-3 py-1.5 text-xs" />
+
+              <button type="button" id="btnPublish" class="btn-primary w-full py-2.5 rounded-lg text-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                บันทึกและสร้างลิงก์ Raw
+              </button>
+              <p class="text-[11px] text-[#71717a] leading-relaxed">
+                ข้อมูลจัดเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ลิงก์ Raw เปิดได้ทันทีในหน้านี้ และดาวน์โหลดไฟล์ไปฝากโฮสต์อื่นต่อได้
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Banner after Publish -->
+        <div id="publishResult" class="hidden surface-elevated rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#e4e4e7]"></span>
+              <span class="text-sm font-semibold text-[#f4f4f5]">สร้างลิงก์ Raw สำเร็จ</span>
+              <span id="pubStatsBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-[#27272c] text-[#d4d4d8]"></span>
+            </div>
+            <button type="button" id="btnCloseResult" class="text-xs text-[#71717a] hover:text-[#e4e4e7]">ปิด</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pubRawUrl" type="text" readonly class="input-gray mono text-xs rounded-md px-3 py-2 flex-1" />
+            <div class="flex gap-2 shrink-0">
+              <button type="button" id="btnCopyPubRaw" class="btn-secondary px-3 py-2 rounded-md text-xs">คัดลอกลิงก์</button>
+              <button type="button" id="btnOpenPubRaw" class="btn-primary px-3 py-2 rounded-md text-xs">เปิดหน้า Raw</button>
+              <button type="button" id="btnCopyPubLoader" class="btn-secondary px-3 py-2 rounded-md text-xs">คัดลอก Loader</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIBRARY -->
+      <section id="tab-library" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-semibold text-[#f4f4f5]">คลังสคริปต์ที่ฝากไว้</h1>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] mt-0.5">จัดการสคริปต์ เปิดลิงก์ Raw ดูเวอร์ชันต้นฉบับหรือที่ Obfuscate แล้ว</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="searchLibrary" type="text" placeholder="ค้นหาชื่อหรือ ID..." class="input-gray rounded-md px-3 py-1.5 text-xs sm:text-sm w-44 sm:w-56" />
+            <select id="filterLang" class="input-gray rounded-md px-2.5 py-1.5 text-xs sm:text-sm">
+              <option value="all">ทุกภาษา</option>
+              <option value="lua">Lua</option>
+              <option value="js">JS</option>
+              <option value="py">Python</option>
+              <option value="txt">Text</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="libraryList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: STANDALONE OBFUSCATOR -->
+      <section id="tab-obfuscate" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-semibold text-[#f4f4f5]">เครื่องมือ Obfuscate หนาพิเศษ</h1>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] mt-0.5">ป้อนสคริปต์แล้วสร้างโค้ดที่อัดแน่นด้วยข้อความมั่ว 10,000 บรรทัดได้ทันที</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="qaLang" class="input-gray rounded-md px-2.5 py-1.5 text-xs">
+              <option value="lua">Lua / Luau</option>
+              <option value="js">JavaScript</option>
+              <option value="py">Python</option>
+              <option value="txt">Plain Text</option>
+            </select>
+            <select id="qaLines" class="input-gray rounded-md px-2.5 py-1.5 text-xs mono">
+              <option value="1000">1,000 บรรทัด</option>
+              <option value="5000">5,000 บรรทัด</option>
+              <option value="10000" selected>10,000 บรรทัด</option>
+              <option value="15000">15,000 บรรทัด</option>
+              <option value="20000">20,000 บรรทัด</option>
+            </select>
+            <select id="qaStyle" class="input-gray rounded-md px-2.5 py-1.5 text-xs">
+              <option value="heavy-mixed">หนาสุด (Mixed)</option>
+              <option value="hex-blocks">Hex Dense</option>
+              <option value="symbol-wall">Symbol Wall</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="surface rounded-xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 border-b border-[#2a2a30] bg-[#161619] flex items-center justify-between">
+              <span class="text-xs font-medium text-[#d4d4d8]">สคริปต์ต้นฉบับ</span>
+              <span id="qaInStats" class="text-[11px] mono text-[#71717a]">0 บรรทัด</span>
+            </div>
+            <textarea id="qaInput" spellcheck="false" class="code-area w-full h-80 sm:h-96 bg-[#121215] text-[#e4e4e7] text-xs leading-relaxed p-4 resize-none focus:outline-none placeholder-[#52525b]" placeholder="วางสคริปต์ต้นฉบับที่ต้องการ Obfuscate..."></textarea>
+            <div class="px-4 py-3 border-t border-[#2a2a30] bg-[#161619] flex flex-wrap gap-2">
+              <button type="button" id="btnQaRun" class="btn-primary px-4 py-2 rounded-md text-xs flex-1 sm:flex-none">สร้าง Obfuscate</button>
+              <button type="button" id="btnQaSaveHost" class="btn-secondary px-3 py-2 rounded-md text-xs">ฝากขึ้นคลัง + ลิงก์ Raw</button>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 border-b border-[#2a2a30] bg-[#161619] flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#d4d4d8]">ผลลัพธ์ Obfuscated</span>
+              <span id="qaOutStats" class="text-[11px] mono text-[#71717a]">ยังไม่ได้สร้าง</span>
+            </div>
+            <div class="relative flex-1 bg-[#121215]">
+              <pre id="qaOutput" class="code-area w-full h-80 sm:h-96 overflow-auto text-[#a1a1aa] text-[11px] leading-snug p-4 m-0 whitespace-pre">กดปุ่ม "สร้าง Obfuscate" เพื่อดูตัวอย่างผลลัพธ์...</pre>
+            </div>
+            <div class="px-4 py-3 border-t border-[#2a2a30] bg-[#161619] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button type="button" id="btnQaCopy" class="btn-secondary px-3 py-2 rounded-md text-xs">คัดลอกทั้งหมด</button>
+                <button type="button" id="btnQaDownload" class="btn-secondary px-3 py-2 rounded-md text-xs">ดาวน์โหลดไฟล์</button>
+              </div>
+              <button type="button" id="btnQaToggleFull" class="text-[11px] text-[#a1a1aa] hover:text-[#f4f4f5] underline underline-offset-2 hidden">แสดงเต็มทั้งหมด</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#232328] py-3.5 px-4 text-center text-[11px] text-[#71717a]">
+      Mystic Hub · Monochrome Script Host &amp; Obfuscator · จัดเก็บในเครื่อง (Client-Side)
+    </footer>
+  </div>
+
+  <!-- FULLSCREEN RAW VIEW -->
+  <div id="rawView" class="hidden min-h-screen flex flex-col bg-[#0d0d0f] text-[#e4e4e7]">
+    <div class="sticky top-0 z-20 border-b border-[#27272c] bg-[#141417]/95 backdrop-blur px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="btnRawBack" class="btn-secondary px-2.5 py-1 rounded text-xs shrink-0">← กลับ</button>
+        <div class="truncate">
+          <span id="rawTitle" class="text-xs sm:text-sm font-semibold text-[#f4f4f5] mono">raw</span>
+          <span id="rawMeta" class="hidden sm:inline text-[11px] text-[#71717a] ml-2 mono"></span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btnRawModeToggle" class="btn-secondary px-2.5 py-1 rounded text-xs">ดูต้นฉบับ</button>
+        <button type="button" id="btnRawFullToggle" class="btn-secondary px-2.5 py-1 rounded text-xs hidden">แสดงครบทุกบรรทัด</button>
+        <button type="button" id="btnRawCopy" class="btn-primary px-2.5 py-1 rounded text-xs">คัดลอกทั้งหมด</button>
+        <button type="button" id="btnRawDownload" class="btn-secondary px-2.5 py-1 rounded text-xs">ดาวน์โหลด</button>
+      </div>
+    </div>
+
+    <div id="rawBanner" class="hidden px-4 py-2 bg-[#1c1c20] border-b border-[#2e2e34] text-xs text-[#a1a1aa] flex flex-wrap items-center justify-between gap-2">
+      <span id="rawBannerText"></span>
+    </div>
+
+    <pre id="rawCode" class="code-area flex-1 m-0 p-4 text-[12px] leading-relaxed text-[#d4d4d8] overflow-auto whitespace-pre"></pre>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Delete Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="surface-elevated rounded-xl p-5 max-w-sm w-full space-y-4">
+      <div>
+        <h3 class="text-sm font-semibold text-[#f4f4f5]">ยืนยันการลบสคริปต์</h3>
+        <p id="confirmModalText" class="text-xs text-[#a1a1aa] mt-1">คุณต้องการลบสคริปต์นี้ออกจากคลังใช่หรือไม่?</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnCancelDelete" class="btn-secondary px-3 py-1.5 rounded-md text-xs">ยกเลิก</button>
+        <button type="button" id="btnConfirmDelete" class="bg-[#52525b] hover:bg-[#71717a] text-[#f4f4f5] px-3 py-1.5 rounded-md text-xs font-medium">ลบถาวร</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'greyvault_scripts_v1';
+
+      // ---------- Utility helpers ----------
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const container = $('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast-enter pointer-events-auto surface-elevated px-3.5 py-2 rounded-lg text-xs text-[#f4f4f5] shadow-lg flex items-center gap-2';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#e4e4e7]"></span><span></span>`;
+        el.querySelector('span:last-child').textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function countLines(str) {
+        if (!str) return 0;
+        let c = 1;
+        for (let i = 0; i < str.length; i++) {
+          if (str.charCodeAt(i) === 10) c++;
+        }
+        return c;
+      }
+
+      function generateId(len = 8) {
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function extForLang(lang) {
+        return { lua: 'lua', js: 'js', py: 'py', txt: 'txt' }[lang] || 'txt';
+      }
+
+      function langLabel(lang) {
+        return { lua: 'Lua', js: 'JS', py: 'Python', txt: 'Text' }[lang] || lang;
+      }
+
+      function copyText(text, successMsg = 'คัดลอกเรียบร้อย') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+        }
+        ta.remove();
+      }
+
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`ดาวน์โหลด ${filename} แล้ว`);
+      }
+
+      function getRawUrl(id) {
+        const base = window.location.href.split('#')[0];
+        return `${base}#/raw/${id}`;
+      }
+
+      function getLoaderSnippet(script) {
+        const url = getRawUrl(script.id);
+        if (script.lang === 'lua') {
+          return `loadstring(game:HttpGet("${url}"))()`;
+        }
+        if (script.lang === 'js') {
+          return `fetch("${url}").then(r => r.text()).then(eval);`;
+        }
+        if (script.lang === 'py') {
+          return `import urllib.request; exec(urllib.request.urlopen("${url}").read().decode())`;
+        }
+        return url;
+      }
+
+      // ---------- Dense Obfuscation Engine ----------
+      const NOISE_ALPHA = 'lI1O0oQgqB8Z2S5xXzZkKmMnNvVcC';
+      const NOISE_HEX = '0123456789ABCDEFabcdef';
+      const NOISE_SYMS = 'lI10O_#@^&$%*=+~<>?!:;|/\\';
+      const NOISE_WORDS = [
+        '__MH_PAD__', '_0xF9A2C1', '__NOISE__', '_IlIlIlI', '__CACHE__',
+        '_O0O0O0O', '__JUNK__', '_x88C4D', '__FRAME__', '_l1l1l1l',
+        '__SHIELD__', '_0xDEAD', '__BLOCK__', '_V_ENC', '__MIRROR__'
+      ];
+
+      function randInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+
+      function randFrom(charset, len) {
+        let s = '';
+        const n = charset.length;
+        for (let i = 0; i < len; i++) {
+          s += charset[(Math.random() * n) | 0];
+        }
+        return s;
+      }
+
+      function xorEncodeBytes(str, key) {
+        const encoder = new TextEncoder();
+        const bytes = encoder.encode(str);
+        const out = new Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+          out[i] = bytes[i] ^ ((key + (i * 13)) & 0xff);
+        }
+        return out;
+      }
+
+      function commentPrefix(lang) {
+        if (lang === 'lua') return '-- ';
+        if (lang === 'js') return '// ';
+        if (lang === 'py') return '# ';
+        return '// ';
+      }
+
+      function buildNoiseLine(lang, style, idx) {
+        const pfx = commentPrefix(lang);
+        const w = NOISE_WORDS[idx % NOISE_WORDS.length];
+
+        if (style === 'symbol-wall') {
+          const wall = randFrom(NOISE_SYMS + NOISE_ALPHA, randInt(48, 86));
+          return `${pfx}[${idx.toString(16).padStart(4, '0')}] ${wall}`;
+        }
+
+        if (style === 'hex-blocks') {
+          const h1 = randFrom(NOISE_HEX, 16);
+          const h2 = randFrom(NOISE_HEX, 16);
+          if (lang === 'lua' && idx % 5 === 0) {
+            return `local _0x${randFrom(NOISE_HEX, 8)} = {0x${h1.slice(0,4)},0x${h2.slice(0,4)},0x${randFrom(NOISE_HEX,4)}} -- ${w}`;
+          }
+          if (lang === 'js' && idx % 5 === 0) {
+            return `const _0x${randFrom(NOISE_HEX, 8)} = [0x${h1.slice(0,4)},0x${h2.slice(0,4)}]; // ${w}`;
+          }
+          if (lang === 'py' && idx % 5 === 0) {
+            return `_gv_${randFrom(NOISE_HEX, 8)} = (0x${h1.slice(0,4)}, 0x${h2.slice(0,4)}) # ${w}`;
+          }
+          return `${pfx}0x${h1} 0x${h2} ${randFrom(NOISE_ALPHA, randInt(16, 36))}`;
+        }
+
+        // heavy-mixed (default)
+        const r = idx % 6;
+        if (r === 0 && lang === 'lua') {
+          return `local ${randFrom('lI_', 1)}${randFrom(NOISE_ALPHA, randInt(10, 18))} = "${randFrom(NOISE_ALPHA + NOISE_HEX, randInt(24, 42))}"`;
+        }
+        if (r === 1 && lang === 'lua') {
+          return `local function _0x${randFrom(NOISE_HEX, 6)}_${idx}() local _=${randInt(1000,99999)} return _+${randInt(1,99)} end`;
+        }
+        if (r === 0 && lang === 'js') {
+          return `var _${randFrom(NOISE_ALPHA, randInt(10, 16))} = "${randFrom(NOISE_ALPHA + NOISE_HEX, randInt(24, 40))}";`;
+        }
+        if (r === 1 && lang === 'js') {
+          return `function _0x${randFrom(NOISE_HEX, 6)}_${idx}(){return ${randInt(100,9999)}^${randInt(10,999)};}`;
+        }
+        if (r === 0 && lang === 'py') {
+          return `_${randFrom(NOISE_ALPHA, randInt(8, 14))} = "${randFrom(NOISE_ALPHA + NOISE_HEX, randInt(20, 36))}"`;
+        }
+        if (r === 1 && lang === 'py') {
+          return `def _0x${randFrom(NOISE_HEX, 6)}_${idx}(): return ${randInt(100,9999)} ^ ${randInt(10,999)}`;
+        }
+        if (r === 2) {
+          return `${pfx}${w} ${randFrom(NOISE_SYMS + NOISE_ALPHA, randInt(32, 64))}`;
+        }
+        if (r === 3) {
+          return `${pfx}${randFrom(NOISE_HEX, 24)}::${randFrom(NOISE_ALPHA, randInt(20, 44))}::${idx}`;
+        }
+        if (r === 4) {
+          return `${pfx}[[${randFrom(NOISE_ALPHA + NOISE_SYMS, randInt(36, 68))}]]`;
+        }
+        return `${pfx}${randFrom(NOISE_ALPHA, randInt(28, 56))} // 0x${randFrom(NOISE_HEX, 12)}`;
+      }
+
+      function obfuscateScript(code, opts = {}) {
+        const lang = opts.lang || 'lua';
+        const targetLines = Math.max(50, Math.min(25000, Number(opts.lines) || 10000));
+        const style = opts.style || 'heavy-mixed';
+        const encrypt = opts.encrypt !== false;
+        const header = opts.header !== false;
+
+        const pfx = commentPrefix(lang);
+        const key = randInt(33, 219);
+        const lines = [];
+
+        if (header) {
+          lines.push(`${pfx}==========================================================`);
+          lines.push(`${pfx}Mystic Hub Obfuscator | Style: ${style} | Target: ${targetLines} lines`);
+          lines.push(`${pfx}Generated: ${new Date().toISOString()} | KeyHash: 0x${randFrom(NOISE_HEX, 12)}`);
+          lines.push(`${pfx}==========================================================`);
+        }
+
+        // Build payload block
+        let payloadLines = [];
+        if (encrypt) {
+          const encoded = xorEncodeBytes(code || '', key);
+          if (lang === 'lua') {
+            const vData = `_GV_${randFrom(NOISE_ALPHA, 8)}`;
+            const vKey = `_GK_${randFrom(NOISE_ALPHA, 6)}`;
+            const vOut = `_GO_${randFrom(NOISE_ALPHA, 6)}`;
+            payloadLines.push(`local ${vKey} = ${key}`);
+            // Split byte array into chunks of 32 numbers per line
+            payloadLines.push(`local ${vData} = {`);
+            for (let i = 0; i < encoded.length; i += 32) {
+              payloadLines.push(`  ${encoded.slice(i, i + 32).join(',')}${i + 32 < encoded.length ? ',' : ''}`);
+            }
+            payloadLines.push(`}`);
+            payloadLines.push(`local ${vOut} = {}`);
+            payloadLines.push(`for _i = 1, #${vData} do`);
+            payloadLines.push(`  local _b = ${vData}[_i]`);
+            payloadLines.push(`  local _k = (${vKey} + ((_i - 1) * 13)) % 256`);
+            payloadLines.push(`  local _r, _p = 0, 1`);
+            payloadLines.push(`  for _j = 0, 7 do`);
+            payloadLines.push(`    if (_b % 2) ~= (_k % 2) then _r = _r + _p end`);
+            payloadLines.push(`    _b = math.floor(_b / 2); _k = math.floor(_k / 2); _p = _p * 2`);
+            payloadLines.push(`  end`);
+            payloadLines.push(`  ${vOut}[_i] = string.char(_r)`);
+            payloadLines.push(`end`);
+            payloadLines.push(`local _fn = (loadstring or load)(table.concat(${vOut}))`);
+            payloadLines.push(`if _fn then return _fn() end`);
+          } else if (lang === 'js') {
+            const vData = `_gv_${randFrom(NOISE_ALPHA, 8)}`;
+            payloadLines.push(`const ${vData} = [${encoded.join(',')}];`);
+            payloadLines.push(`const _gk = ${key};`);
+            payloadLines.push(`const _dec = new TextDecoder().decode(new Uint8Array(${vData}.map((b, i) => b ^ ((_gk + i * 13) & 255))));`);
+            payloadLines.push(`(new Function(_dec))();`);
+          } else if (lang === 'py') {
+            payloadLines.push(`_gv_k = ${key}`);
+            payloadLines.push(`_gv_d = [${encoded.join(',')}]`);
+            payloadLines.push(`_gv_s = bytes([b ^ ((_gv_k + i * 13) & 255) for i, b in enumerate(_gv_d)]).decode('utf-8')`);
+            payloadLines.push(`exec(_gv_s)`);
+          } else {
+            const b64 = btoa(unescape(encodeURIComponent(code || '')));
+            payloadLines.push(`BASE64_PAYLOAD::${b64}`);
+          }
+        } else {
+          payloadLines = (code || '').split('\n');
+        }
+
+        const fixedCount = lines.length + payloadLines.length;
+        const noiseNeeded = Math.max(0, targetLines - fixedCount);
+
+        // Place payload around the middle for maximum density
+        const beforeCount = Math.floor(noiseNeeded * 0.45);
+        const afterCount = noiseNeeded - beforeCount;
+
+        for (let i = 0; i < beforeCount; i++) {
+          lines.push(buildNoiseLine(lang, style, i));
+        }
+
+        lines.push(`${pfx}<<< MH_PAYLOAD_START >>>`);
+        for (let i = 0; i < payloadLines.length; i++) {
+          lines.push(payloadLines[i]);
+        }
+        lines.push(`${pfx}<<< MH_PAYLOAD_END >>>`);
+
+        for (let i = 0; i < afterCount; i++) {
+          lines.push(buildNoiseLine(lang, style, beforeCount + i));
+        }
+
+        return lines.join('\n');
+      }
+
+      function previewSlices(text, headLines = 180, tailLines = 80) {
+        const all = text.split('\n');
+        if (all.length <= headLines + tailLines + 20) {
+          return { text, truncated: false, total: all.length };
+        }
+        const head = all.slice(0, headLines).join('\n');
+        const tail = all.slice(-tailLines).join('\n');
+        const hidden = all.length - headLines - tailLines;
+        return {
+          text: `${head}\n\n... [ ซ่อน ${hidden.toLocaleString()} บรรทัดเพื่อความลื่นไหล — กด "แสดงเต็มทั้งหมด" หรือ "คัดลอกทั้งหมด / ดาวน์โหลด" เพื่อใช้งานครบ ${all.length.toLocaleString()} บรรทัด ] ...\n\n${tail}`,
+          truncated: true,
+          total: all.length
+        };
+      }
+
+      // ---------- State & Storage ----------
+      let scripts = [];
+      let obfEnabled = true;
+      let currentRawScript = null;
+      let rawShowObf = true;
+      let rawShowFull = false;
+      let qaFullText = '';
+      let qaShowFull = false;
+      let pendingDeleteId = null;
+
+      function seedDefaultScript() {
+        const sampleLua = `-- ตัวอย่างสคริปต์ Lua\nlocal playerName = "Guest"\nlocal function greet(name)\n  print("Welcome to Mystic Hub, " .. name)\nend\n\ngreet(playerName)`;
+        const sampleObf = obfuscateScript(sampleLua, {
+          lang: 'lua',
+          lines: 10000,
+          style: 'heavy-mixed',
+          encrypt: true,
+          header: true
+        });
+        return {
+          id: 'demo10k',
+          title: 'welcome-demo.lua',
+          desc: 'สคริปต์ตัวอย่างพร้อม Obfuscate 10,000 บรรทัด',
+          lang: 'lua',
+          original: sampleLua,
+          obfuscated: sampleObf,
+          isObfuscated: true,
+          obfLines: 10000,
+          obfStyle: 'heavy-mixed',
+          createdAt: Date.now(),
+          views: 1
+        };
+      }
+
+      function loadScripts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              // Note: very large obfuscated blobs might exceed quota on older browsers; keep safe
+              scripts = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        scripts = [seedDefaultScript()];
+      }
+
+      function saveScripts() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(scripts));
+        } catch (e) {
+          // If quota exceeded due to 10k-line blobs, keep metadata & original in localStorage safely
+          try {
+            const compact = scripts.map((s) => ({
+              ...s,
+              obfuscated: s.obfuscated && s.obfuscated.length > 250000 ? '' : s.obfuscated
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+          } catch (_) {
+            // in-memory fallback works seamlessly
+          }
+        }
+      }
+
+      function ensureObfText(script) {
+        if (!script.isObfuscated) return script.original;
+        if (!script.obfuscated) {
+          script.obfuscated = obfuscateScript(script.original, {
+            lang: script.lang,
+            lines: script.obfLines || 10000,
+            style: script.obfStyle || 'heavy-mixed',
+            encrypt: true,
+            header: true
+          });
+        }
+        return script.obfuscated;
+      }
+
+      // ---------- UI Updates ----------
+      function updateEditorStats() {
+        const text = $('scriptContent').value;
+        const lines = countLines(text);
+        const bytes = new TextEncoder().encode(text).length;
+        $('editorStats').textContent = `${lines.toLocaleString()} บรรทัด · ${formatBytes(bytes)}`;
+      }
+
+      function updateObfBadge() {
+        const lines = Number($('obfLinesRange').value);
+        $('obfLinesLabel').textContent = `${lines.toLocaleString()} บรรทัด`;
+        $('obfBadgePreview').textContent = obfEnabled
+          ? `โหมด: Obfuscated (${lines.toLocaleString()} บรรทัด)`
+          : 'โหมด: ต้นฉบับ (ไม่เข้ารหัส)';
+
+        document.querySelectorAll('.line-preset').forEach((btn) => {
+          const isMatch = Number(btn.dataset.lines) === lines;
+          btn.classList.toggle('chip-active', isMatch);
+          btn.classList.toggle('chip-inactive', !isMatch);
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('tab-active', active);
+          btn.classList.toggle('tab-inactive', !active);
+        });
+        ['upload', 'library', 'obfuscate'].forEach((name) => {
+          $(`tab-${name}`).classList.toggle('hidden', name !== tabName);
+        });
+        if (tabName === 'library') renderLibrary();
+      }
+
+      function renderLibrary() {
+        $('navCount').textContent = String(scripts.length);
+        const q = ($('searchLibrary').value || '').trim().toLowerCase();
+        const lang = $('filterLang').value;
+
+        const filtered = scripts.filter((s) => {
+          if (lang !== 'all' && s.lang !== lang) return false;
+          if (!q) return true;
+          return (
+            s.title.toLowerCase().includes(q) ||
+            s.id.toLowerCase().includes(q) ||
+            (s.desc || '').toLowerCase().includes(q)
+          );
+        });
+
+        const list = $('libraryList');
+        if (filtered.length === 0) {
+          list.innerHTML = `
+            <div class="surface rounded-xl p-10 text-center space-y-2">
+              <p class="text-sm text-[#d4d4d8]">ไม่พบสคริปต์ที่ตรงกับเงื่อนไข</p>
+              <p class="text-xs text-[#71717a]">ลองฝากสคริปต์ใหม่ในแท็บ "ฝากสคริปต์"</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map((s) => {
+          const content = s.isObfuscated ? ensureObfText(s) : s.original;
+          const totalLines = countLines(content);
+          const sizeLabel = formatBytes(new TextEncoder().encode(content).length);
+          const rawUrl = getRawUrl(s.id);
+          const dateStr = new Date(s.createdAt).toLocaleString('th-TH', {
+            dateStyle: 'short',
+            timeStyle: 'short'
+          });
+          return `
+            <article class="surface rounded-xl p-4 space-y-3 hover:border-[#3f3f46] transition-colors">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm font-semibold text-[#f4f4f5] mono truncate">${escapeHtml(s.title)}</h2>
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-[#27272c] text-[#d4d4d8] mono border border-[#383840]">${langLabel(s.lang)}</span>
+                    ${s.isObfuscated
+                      ? `<span class="px-1.5 py-0.5 text-[10px] rounded bg-[#e4e4e7] text-[#111113] font-semibold mono">OBF ${totalLines.toLocaleString()}L</span>`
+                      : `<span class="px-1.5 py-0.5 text-[10px] rounded bg-[#202024] text-[#a1a1aa] mono">RAW</span>`}
+                  </div>
+                  ${s.desc ? `<p class="text-xs text-[#a1a1aa]">${escapeHtml(s.desc)}</p>` : ''}
+                  <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#71717a] mono">
+                    <span>ID: ${s.id}</span>
+                    <span>·</span>
+                    <span>${totalLines.toLocaleString()} บรรทัด</span>
+                    <span>·</span>
+                    <span>${sizeLabel}</span>
+                    <span>·</span>
+                    <span>${dateStr}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="open-raw" data-id="${s.id}" class="btn-primary px-2.5 py-1.5 rounded text-xs">เปิด Raw</button>
+                  <button type="button" data-action="copy-url" data-id="${s.id}" class="btn-secondary px-2.5 py-1.5 rounded text-xs">คัดลอกลิงก์</button>
+                  <button type="button" data-action="copy-loader" data-id="${s.id}" class="btn-secondary px-2.5 py-1.5 rounded text-xs">Loader</button>
+                  <button type="button" data-action="download" data-id="${s.id}" class="btn-secondary px-2.5 py-1.5 rounded text-xs">ดาวน์โหลด</button>
+                  <button type="button" data-action="delete" data-id="${s.id}" class="btn-ghost px-2 py-1.5 rounded text-xs text-[#a1a1aa] hover:text-[#f4f4f5]">ลบ</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 bg-[#121215] border border-[#2a2a30] rounded-md px-2.5 py-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-[#71717a] shrink-0">RAW</span>
+                <input type="text" readonly value="${escapeHtml(rawUrl)}" class="bg-transparent text-[11px] mono text-[#a1a1aa] w-full focus:outline-none truncate" />
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- Raw View Routing ----------
+      function openRawView(id) {
+        const script = scripts.find((s) => s.id === id);
+        if (!script) {
+          showToast('ไม่พบสคริปต์สำหรับลิงก์ Raw นี้');
+          window.location.hash = '';
+          showMainApp();
+          return;
+        }
+        script.views = (script.views || 0) + 1;
+        currentRawScript = script;
+        rawShowObf = script.isObfuscated;
+        rawShowFull = false;
+
+        $('appShell').classList.add('hidden');
+        $('rawView').classList.remove('hidden');
+        renderRawContent();
+      }
+
+      function renderRawContent() {
+        if (!currentRawScript) return;
+        const s = currentRawScript;
+        const activeText = rawShowObf && s.isObfuscated ? ensureObfText(s) : s.original;
+        const totalLines = countLines(activeText);
+        const bytes = new TextEncoder().encode(activeText).length;
+
+        $('rawTitle').textContent = `${s.title} (${rawShowObf && s.isObfuscated ? 'OBFUSCATED' : 'ORIGINAL'})`;
+        $('rawMeta').textContent = `${totalLines.toLocaleString()} lines · ${formatBytes(bytes)}`;
+
+        const modeBtn = $('btnRawModeToggle');
+        if (s.isObfuscated) {
+          modeBtn.classList.remove('hidden');
+          modeBtn.textContent = rawShowObf ? 'ดูต้นฉบับ' : 'ดู Obfuscated';
+        } else {
+          modeBtn.classList.add('hidden');
+        }
+
+        const fullBtn = $('btnRawFullToggle');
+        const banner = $('rawBanner');
+        const codeEl = $('rawCode');
+
+        if (rawShowFull) {
+          codeEl.textContent = activeText;
+          fullBtn.textContent = 'ย่อตัวอย่าง';
+          fullBtn.classList.remove('hidden');
+          banner.classList.add('hidden');
+        } else {
+          const preview = previewSlices(activeText, 200, 100);
+          codeEl.textContent = preview.text;
+          if (preview.truncated) {
+            fullBtn.textContent = `แสดงครบ ${preview.total.toLocaleString()} บรรทัด`;
+            fullBtn.classList.remove('hidden');
+            banner.classList.remove('hidden');
+            $('rawBannerText').textContent = `กำลังแสดงตัวอย่างแบบย่อเพื่อความรวดเร็ว ปุ่ม "คัดลอกทั้งหมด" และ "ดาวน์โหลด" จะได้ครบทั้ง ${preview.total.toLocaleString()} บรรทัดเต็ม`;
+          } else {
+            fullBtn.classList.add('hidden');
+            banner.classList.add('hidden');
+          }
+        }
+      }
+
+      function showMainApp() {
+        $('rawView').classList.add('hidden');
+        $('appShell').classList.remove('hidden');
+        currentRawScript = null;
+      }
+
+      function handleRoute() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/^#\/raw\/([a-zA-Z0-9_-]+)$/);
+        if (match) {
+          openRawView(match[1]);
+        } else {
+          showMainApp();
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      $('scriptContent').addEventListener('input', updateEditorStats);
+
+      $('toggleObf').addEventListener('click', () => {
+        obfEnabled = !obfEnabled;
+        $('toggleObf').setAttribute('aria-checked', String(obfEnabled));
+        $('toggleObf').classList.toggle('bg-[#e4e4e7]', obfEnabled);
+        $('toggleObf').classList.toggle('bg-[#34343a]', !obfEnabled);
+        $('toggleObfKnob').classList.toggle('translate-x-5', obfEnabled);
+        $('toggleObfKnob').classList.toggle('translate-x-0', !obfEnabled);
+        $('obfOptionsPanel').classList.toggle('opacity-40', !obfEnabled);
+        $('obfOptionsPanel').classList.toggle('pointer-events-none', !obfEnabled);
+        updateObfBadge();
+      });
+
+      $('obfLinesRange').addEventListener('input', updateObfBadge);
+
+      document.querySelectorAll('.line-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('obfLinesRange').value = btn.dataset.lines;
+          updateObfBadge();
+        });
+      });
+
+      $('btnLoadSample').addEventListener('click', () => {
+        const lang = $('scriptLang').value;
+        if (lang === 'js') {
+          $('scriptTitle').value = 'sample-tool.js';
+          $('scriptContent').value = `const status = "ready";\nconsole.log("Mystic Hub JS:", status);\nfor (let i = 1; i <= 3; i++) console.log("Step", i);`;
+        } else if (lang === 'py') {
+          $('scriptTitle').value = 'sample_tool.py';
+          $('scriptContent').value = `def main():\n    print("Hello from Mystic Hub Python")\n\nmain()`;
+        } else {
+          $('scriptTitle').value = 'main-script.lua';
+          $('scriptContent').value = `-- สคริปต์ตัวอย่าง Lua\nlocal tag = "[Mystic Hub]"\nlocal function run()\n  print(tag .. " Loaded successfully!")\nend\n\nrun()`;
+        }
+        updateEditorStats();
+        showToast('โหลดสคริปต์ตัวอย่างแล้ว');
+      });
+
+      $('btnClearEditor').addEventListener('click', () => {
+        $('scriptContent').value = '';
+        updateEditorStats();
+      });
+
+      $('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          $('scriptContent').value = String(reader.result || '');
+          $('scriptTitle').value = file.name;
+          if (file.name.endsWith('.js') || file.name.endsWith('.ts')) $('scriptLang').value = 'js';
+          else if (file.name.endsWith('.py')) $('scriptLang').value = 'py';
+          else if (file.name.endsWith('.lua') || file.name.endsWith('.luau')) $('scriptLang').value = 'lua';
+          else $('scriptLang').value = 'txt';
+          updateEditorStats();
+          showToast(`นำเข้า ${file.name} แล้ว`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      let lastPublishedId = null;
+
+      $('btnPublish').addEventListener('click', () => {
+        const content = $('scriptContent').value;
+        if (!content.trim()) {
+          showToast('กรุณาวางสคริปต์ก่อนบันทึก');
+          return;
+        }
+        const lang = $('scriptLang').value;
+        const rawTitle = ($('scriptTitle').value || '').trim();
+        const title = rawTitle || `script-${generateId(4)}.${extForLang(lang)}`;
+        const desc = ($('scriptDesc').value || '').trim();
+        const targetLines = Number($('obfLinesRange').value) || 10000;
+        const style = $('obfStyle').value;
+        const encrypt = $('obfEncrypt').checked;
+        const header = $('obfHeader').checked;
+
+        let obfText = '';
+        if (obfEnabled) {
+          obfText = obfuscateScript(content, {
+            lang,
+            lines: targetLines,
+            style,
+            encrypt,
+            header
+          });
+        }
+
+        const newScript = {
+          id: generateId(8),
+          title,
+          desc,
+          lang,
+          original: content,
+          obfuscated: obfText,
+          isObfuscated: obfEnabled,
+          obfLines: targetLines,
+          obfStyle: style,
+          createdAt: Date.now(),
+          views: 0
+        };
+
+        scripts.unshift(newScript);
+        saveScripts();
+        $('navCount').textContent = String(scripts.length);
+
+        lastPublishedId = newScript.id;
+        const finalText = obfEnabled ? obfText : content;
+        const finalLines = countLines(finalText);
+        const finalBytes = new TextEncoder().encode(finalText).length;
+
+        $('pubRawUrl').value = getRawUrl(newScript.id);
+        $('pubStatsBadge').textContent = `${finalLines.toLocaleString()} บรรทัด · ${formatBytes(finalBytes)}`;
+        $('publishResult').classList.remove('hidden');
+        showToast('บันทึกสคริปต์และสร้างลิงก์ Raw แล้ว');
+      });
+
+      $('btnCloseResult').addEventListener('click', () => {
+        $('publishResult').classList.add('hidden');
+      });
+
+      $('btnCopyPubRaw').addEventListener('click', () => {
+        copyText($('pubRawUrl').value, 'คัดลอกลิงก์ Raw แล้ว');
+      });
+
+      $('btnOpenPubRaw').addEventListener('click', () => {
+        if (lastPublishedId) {
+          window.location.hash = `#/raw/${lastPublishedId}`;
+        }
+      });
+
+      $('btnCopyPubLoader').addEventListener('click', () => {
+        const s = scripts.find((item) => item.id === lastPublishedId);
+        if (s) copyText(getLoaderSnippet(s), 'คัดลอกโค้ด Loader แล้ว');
+      });
+
+      // Library actions (delegated)
+      $('libraryList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const s = scripts.find((item) => item.id === id);
+        if (!s) return;
+
+        if (action === 'open-raw') {
+          window.location.hash = `#/raw/${s.id}`;
+        } else if (action === 'copy-url') {
+          copyText(getRawUrl(s.id), 'คัดลอกลิงก์ Raw แล้ว');
+        } else if (action === 'copy-loader') {
+          copyText(getLoaderSnippet(s), 'คัดลอกโค้ด Loader แล้ว');
+        } else if (action === 'download') {
+          const text = s.isObfuscated ? ensureObfText(s) : s.original;
+          downloadFile(s.title, text);
+        } else if (action === 'delete') {
+          pendingDeleteId = s.id;
+          $('confirmModalText').textContent = `ต้องการลบ "${s.title}" ออกจากคลังใช่หรือไม่?`;
+          $('confirmModal').classList.remove('hidden');
+        }
+      });
+
+      $('btnCancelDelete').addEventListener('click', () => {
+        pendingDeleteId = null;
+        $('confirmModal').classList.add('hidden');
+      });
+
+      $('btnConfirmDelete').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          scripts = scripts.filter((s) => s.id !== pendingDeleteId);
+          saveScripts();
+          renderLibrary();
+          showToast('ลบสคริปต์แล้ว');
+        }
+        pendingDeleteId = null;
+        $('confirmModal').classList.add('hidden');
+      });
+
+      $('searchLibrary').addEventListener('input', renderLibrary);
+      $('filterLang').addEventListener('change', renderLibrary);
+
+      // Raw view buttons
+      $('btnRawBack').addEventListener('click', () => {
+        window.location.hash = '';
+        showMainApp();
+      });
+
+      $('btnRawModeToggle').addEventListener('click', () => {
+        rawShowObf = !rawShowObf;
+        rawShowFull = false;
+        renderRawContent();
+      });
+
+      $('btnRawFullToggle').addEventListener('click', () => {
+        rawShowFull = !rawShowFull;
+        renderRawContent();
+      });
+
+      $('btnRawCopy').addEventListener('click', () => {
+        if (!currentRawScript) return;
+        const text = rawShowObf && currentRawScript.isObfuscated
+          ? ensureObfText(currentRawScript)
+          : currentRawScript.original;
+        copyText(text, `คัดลอกครบ ${countLines(text).toLocaleString()} บรรทัดแล้ว`);
+      });
+
+      $('btnRawDownload').addEventListener('click', () => {
+        if (!currentRawScript) return;
+        const text = rawShowObf && currentRawScript.isObfuscated
+          ? ensureObfText(currentRawScript)
+          : currentRawScript.original;
+        const name = rawShowObf && currentRawScript.isObfuscated
+          ? currentRawScript.title
+          : `orig-${currentRawScript.title}`;
+        downloadFile(name, text);
+      });
+
+      // Quick Obfuscator Tab
+      $('qaInput').addEventListener('input', () => {
+        $('qaInStats').textContent = `${countLines($('qaInput').value).toLocaleString()} บรรทัด`;
+      });
+
+      function renderQaOutput() {
+        if (!qaFullText) return;
+        if (qaShowFull) {
+          $('qaOutput').textContent = qaFullText;
+          $('btnQaToggleFull').textContent = 'ย่อตัวอย่าง';
+        } else {
+          const p = previewSlices(qaFullText, 120, 60);
+          $('qaOutput').textContent = p.text;
+          $('btnQaToggleFull').classList.toggle('hidden', !p.truncated);
+          $('btnQaToggleFull').textContent = `แสดงครบ ${p.total.toLocaleString()} บรรทัด`;
+        }
+      }
+
+      $('btnQaRun').addEventListener('click', () => {
+        const input = $('qaInput').value || 'print("Mystic Hub Ready")';
+        const lang = $('qaLang').value;
+        const lines = Number($('qaLines').value) || 10000;
+        const style = $('qaStyle').value;
+
+        qaFullText = obfuscateScript(input, {
+          lang,
+          lines,
+          style,
+          encrypt: true,
+          header: true
+        });
+        qaShowFull = false;
+        const total = countLines(qaFullText);
+        const bytes = new TextEncoder().encode(qaFullText).length;
+        $('qaOutStats').textContent = `${total.toLocaleString()} บรรทัด · ${formatBytes(bytes)}`;
+        renderQaOutput();
+        showToast(`Obfuscate สำเร็จ (${total.toLocaleString()} บรรทัด)`);
+      });
+
+      $('btnQaToggleFull').addEventListener('click', () => {
+        qaShowFull = !qaShowFull;
+        renderQaOutput();
+      });
+
+      $('btnQaCopy').addEventListener('click', () => {
+        if (!qaFullText) {
+          showToast('ยังไม่มีผลลัพธ์ให้คัดลอก');
+          return;
+        }
+        copyText(qaFullText, `คัดลอกครบ ${countLines(qaFullText).toLocaleString()} บรรทัดแล้ว`);
+      });
+
+      $('btnQaDownload').addEventListener('click', () => {
+        if (!qaFullText) {
+          showToast('ยังไม่มีผลลัพธ์ให้ดาวน์โหลด');
+          return;
+        }
+        const ext = extForLang($('qaLang').value);
+        downloadFile(`obfuscated-10k.${ext}`, qaFullText);
+      });
+
+      $('btnQaSaveHost').addEventListener('click', () => {
+        if (!qaFullText) {
+          $('btnQaRun').click();
+        }
+        const lang = $('qaLang').value;
+        const ext = extForLang(lang);
+        const lines = Number($('qaLines').value) || 10000;
+        const newScript = {
+          id: generateId(8),
+          title: `obf-${generateId(4)}.${ext}`,
+          desc: `สร้างจากเครื่องมือ Obfuscate (${lines.toLocaleString()} บรรทัด)`,
+          lang,
+          original: $('qaInput').value || 'print("Mystic Hub Ready")',
+          obfuscated: qaFullText,
+          isObfuscated: true,
+          obfLines: lines,
+          obfStyle: $('qaStyle').value,
+          createdAt: Date.now(),
+          views: 0
+        };
+        scripts.unshift(newScript);
+        saveScripts();
+        $('navCount').textContent = String(scripts.length);
+        window.location.hash = `#/raw/${newScript.id}`;
+      });
+
+      window.addEventListener('hashchange', handleRoute);
+
+      // ---------- Init ----------
+      loadScripts();
+      $('navCount').textContent = String(scripts.length);
+      updateEditorStats();
+      updateObfBadge();
+      $('qaInput').value = `-- ตัวอย่างโค้ดที่ต้องการ Obfuscate\nprint("Hello Mystic Hub 10,000 Lines!")`;
+      $('qaInStats').textContent = `${countLines($('qaInput').value)} บรรทัด`;
+      handleRoute();
+    })();
+  </script>
+</body>
+</html>
